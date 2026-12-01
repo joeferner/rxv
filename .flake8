@@ -1,3 +1,0 @@
-[flake8]
-exclude = .cache,.git,.tox,.venv,.eggs,build,docs/*,*.egg-info
-max-line-length = 100

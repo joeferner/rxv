@@ -105,7 +105,8 @@ Uses `uv <https://docs.astral.sh/uv/>`_::
 
   $ uv sync
   $ uv run pytest
-  $ uv run flake8 rxv/ tests/
+  $ uv run ruff check
+  $ uv run ruff format
   $ uv run check-manifest
 
 
