@@ -147,7 +147,8 @@ class RXV:
         self._zone = zone
         self._surround_programs_cache = None
         self._scenes_cache = None
-        self._system_id_cache = None
+        self._system_config = None
+        self._system_config_fetched = False
         self._session = requests.Session()
         self._discover_features()
 
@@ -218,6 +219,23 @@ class RXV:
             return ""
         return self.safe_get(res, [tag])
 
+    def _system_config_text(self, tag):
+        """A value from the receiver's System Config; None if not reported.
+
+        The System Config reply is fetched once and cached.
+        """
+        if not self._system_config_fetched:
+            try:
+                self._system_config = self._request(
+                    "GET", ConfigGet.format(src_name="System"), zone_cmd=False
+                )
+            except (ResponseException, xml.etree.ElementTree.ParseError):
+                self._system_config = None
+            self._system_config_fetched = True
+        if self._system_config is None:
+            return None
+        return self.safe_get(self._system_config, [tag]) or None
+
     @property
     def system_id(self):
         """Stable ID of the unit, read from the receiver's System Config.
@@ -226,11 +244,17 @@ class RXV:
         available when RXV is created from a control URL. None if the
         receiver does not report one. The result is cached.
         """
-        if self._system_id_cache is None:
-            self._system_id_cache = self._get_system_text(
-                ConfigGet.format(src_name="System"), "System_ID"
-            )
-        return self._system_id_cache or None
+        return self._system_config_text("System_ID")
+
+    @property
+    def firmware_version(self):
+        """Firmware version, e.g. "1.98/1.4", from the System Config.
+
+        None if the receiver does not report one. The result is cached
+        (with system_id: one request for both), so a firmware update
+        shows up in a new RXV object.
+        """
+        return self._system_config_text("Version")
 
     @property
     def friendly_name(self):
