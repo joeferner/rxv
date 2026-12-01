@@ -37,6 +37,9 @@ SERIAL_NUMBER_QUERY = (
     "{urn:schemas-upnp-org:device-1-0}device/{urn:schemas-upnp-org:device-1-0}serialNumber"
 )
 
+# Seconds to wait for each device's description XML.
+DESC_TIMEOUT = 5
+
 RxvDetails = namedtuple(
     "RxvDetails", "ctrl_url unit_desc_url, model_name friendly_name serial_number"
 )
@@ -59,7 +62,7 @@ def discover(timeout=1.5):
 
     results = []
     for res in responses:
-        m = re.search(r"LOCATION:(.+)", res.decode("utf-8"), re.IGNORECASE)
+        m = re.search(r"LOCATION:(.+)", res.decode("utf-8", errors="replace"), re.IGNORECASE)
         if not m:
             continue
         url = m.group(1).strip()
@@ -70,12 +73,16 @@ def discover(timeout=1.5):
     return results
 
 
-def rxv_details(location):
+def rxv_details(location, timeout=DESC_TIMEOUT):
     """Looks under given UPNP url, and checks if Yamaha amplituner lives there
-    returns RxvDetails if yes, None otherwise"""
+    returns RxvDetails if yes, None otherwise.
+
+    Any device on the network can answer the SSDP search, so a location
+    that can't be fetched or parsed (bad URL, connection refused, timeout,
+    not XML) means "not a receiver", not an error."""
     try:
-        res = cElementTree.XML(requests.get(location).content)
-    except xml.etree.ElementTree.ParseError:
+        res = cElementTree.XML(requests.get(location, timeout=timeout).content)
+    except (requests.exceptions.RequestException, xml.etree.ElementTree.ParseError):
         return None
     url_base_el = res.find(URL_BASE_QUERY)
     if url_base_el is None:
