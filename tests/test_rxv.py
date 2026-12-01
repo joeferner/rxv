@@ -151,6 +151,50 @@ class TestSystemId(unittest.TestCase):
         self.assertIsNone(self._system_id(m, ""))
 
 
+class TestFirmwareVersion(unittest.TestCase):
+    def _receiver(self, m, response):
+        m.get(DESC_XML, text=sample_content("rx-v675-desc.xml"))
+        m.post(CTRL_URL, text=response)
+        return rxv.RXV(CTRL_URL)
+
+    @requests_mock.mock()
+    def test_firmware_version(self, m):
+        rec = self._receiver(m, sample_content("htr-4065-system-config-resp.xml"))
+        self.assertEqual(rec.firmware_version, "1.23/1.04")
+        self.assertIn("<System><Config>GetParam</Config></System>", m.last_request.text)
+
+    @requests_mock.mock()
+    def test_one_request_for_system_id_and_firmware_version(self, m):
+        rec = self._receiver(m, sample_content("htr-4065-system-config-resp.xml"))
+        self.assertEqual(rec.firmware_version, "1.23/1.04")
+        self.assertEqual(rec.system_id, "0A1B2C3D")
+        self.assertEqual(rec.firmware_version, "1.23/1.04")
+        # desc.xml + one System Config request
+        self.assertEqual(m.call_count, 2)
+
+    @requests_mock.mock()
+    def test_firmware_version_missing(self, m):
+        rec = self._receiver(
+            m,
+            '<YAMAHA_AV rsp="GET" RC="0"><System><Config>'
+            "<System_ID>0A1B2C3D</System_ID>"
+            "</Config></System></YAMAHA_AV>",
+        )
+        self.assertIsNone(rec.firmware_version)
+        self.assertEqual(rec.system_id, "0A1B2C3D")
+
+    @requests_mock.mock()
+    def test_firmware_version_unsupported(self, m):
+        rec = self._receiver(m, '<YAMAHA_AV rsp="GET" RC="2"></YAMAHA_AV>')
+        self.assertIsNone(rec.firmware_version)
+        self.assertIsNone(rec.system_id)
+        self.assertEqual(m.call_count, 2)
+
+    @requests_mock.mock()
+    def test_firmware_version_empty_response(self, m):
+        self.assertIsNone(self._receiver(m, "").firmware_version)
+
+
 class TestDesc(unittest.TestCase):
     @requests_mock.mock()
     def test_discover_zones(self, m):
