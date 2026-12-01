@@ -656,7 +656,9 @@ class RXV:
     def menu_status(self):
         cur_input = self.input
         src_name = self._src_name(cur_input)
-        if not src_name:
+        # HDMI inputs map to the zone, which has cursor commands (for CEC)
+        # but no menu list.
+        if not src_name or not self.supports_method(src_name, "List_Info"):
             raise MenuUnavailable(cur_input)
 
         request_text = ListGet.format(src_name=src_name)
@@ -684,7 +686,7 @@ class RXV:
     def menu_jump_line(self, lineno):
         cur_input = self.input
         src_name = self._src_name(cur_input)
-        if not src_name:
+        if not src_name or not self.supports_method(src_name, "List_Control", "Jump_Line"):
             raise MenuUnavailable(cur_input)
 
         request_text = ListControlJumpLine.format(src_name=src_name, lineno=lineno)

@@ -75,3 +75,46 @@ class TestMenuWithoutReturn(unittest.TestCase):
         rec = self._receiver(m)
         rec.menu_return()
         self.assertIn(f">{rxv.rxv.CURSOR_RETURN}<", m.last_request.text)
+
+
+class TestMenuOnHdmi(unittest.TestCase):
+    """HDMI inputs have cursor commands (CEC) but no menu list."""
+
+    def _receiver(self, m, input_sel):
+        m.get(DESC_XML, text=sample_content("rx-v675-desc.xml"))
+
+        def ctrl(request, context):
+            if "<Input_Sel_Item>" in request.text:
+                return sample_content("rx-v675-inputs-resp.xml")
+            if "<Input_Sel>" in request.text:
+                return (
+                    '<YAMAHA_AV rsp="GET" RC="0"><Main_Zone><Input><Input_Sel>'
+                    f"{input_sel}</Input_Sel></Input></Main_Zone></YAMAHA_AV>"
+                )
+            if "<List_Info>" in request.text or "<Jump_Line>" in request.text:
+                # What the RX-V677 does when asked for a list it doesn't have
+                return ""
+            return '<YAMAHA_AV rsp="PUT" RC="0"></YAMAHA_AV>'
+
+        m.post(CTRL_URL, text=ctrl)
+        return rxv.RXV(CTRL_URL)
+
+    @requests_mock.mock()
+    def test_menu_status_unavailable(self, m):
+        rec = self._receiver(m, "HDMI1")
+        with self.assertRaises(rxv.exceptions.MenuUnavailable):
+            rec.menu_status()
+        self.assertNotIn("<List_Info>", m.last_request.text)
+
+    @requests_mock.mock()
+    def test_menu_jump_line_unavailable(self, m):
+        rec = self._receiver(m, "HDMI1")
+        with self.assertRaises(rxv.exceptions.MenuUnavailable):
+            rec.menu_jump_line(1)
+        self.assertNotIn("<Jump_Line>", m.last_request.text)
+
+    @requests_mock.mock()
+    def test_cursor_still_works(self, m):
+        rec = self._receiver(m, "HDMI1")
+        rec.menu_up()
+        self.assertIn("<Cursor_Control><Cursor>Up</Cursor></Cursor_Control>", m.last_request.text)
