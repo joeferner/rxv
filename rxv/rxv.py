@@ -106,6 +106,7 @@ SONG_OPTIONS = ["Song", "Track", "Radio_Text_B"]
 STATION_OPTIONS = ["Station", "Program_Service"]
 
 # Cursor commands.
+CURSOR_BACK = "Back"
 CURSOR_DISPLAY = "Display"
 CURSOR_DOWN = "Down"
 CURSOR_LEFT = "Left"
@@ -661,7 +662,10 @@ class RXV:
         request_text = ListGet.format(src_name=src_name)
         res = self._request("GET", request_text, zone_cmd=False)
 
-        ready = next(res.iter("Menu_Status")).text == "Ready"
+        # Some receivers (RX-A2010, wuub/rxv#81) don't report Menu_Status;
+        # treat the menu as ready then.
+        menu_status = res.find(".//Menu_Status")
+        ready = menu_status is None or menu_status.text == "Ready"
         layer = int(next(res.iter("Menu_Layer")).text)
         name = next(res.iter("Menu_Name")).text
         current_line = int(next(res.iter("Current_Line")).text)
@@ -735,6 +739,10 @@ class RXV:
         return self._menu_cursor(CURSOR_SEL)
 
     def menu_return(self):
+        # Some receivers (RX-A2010, wuub/rxv#81) call it "Back".
+        actions = self.supported_cursor_actions()
+        if CURSOR_RETURN not in actions and CURSOR_BACK in actions:
+            return self._menu_cursor(CURSOR_BACK)
         return self._menu_cursor(CURSOR_RETURN)
 
     def menu_return_to_home(self):
