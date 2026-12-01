@@ -67,4 +67,4 @@ addopts = "--cov --cov-report=term --cov-report=xml"
 source_pkgs = ["rxv"]
 
 [tool.check-manifest]
-ignore = ["rxv/version.py"]
+ignore = [".flake8", "rxv/version.py", "uv.lock"]
