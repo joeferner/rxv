@@ -98,6 +98,17 @@ Contributors
 * `@mischuh <https://github.com/mischuh>`_
 
 
+Development
+===========
+
+Uses `uv <https://docs.astral.sh/uv/>`_::
+
+  $ uv sync
+  $ uv run pytest
+  $ uv run flake8 rxv/ tests/
+  $ uv run check-manifest
+
+
 Users
 =====
 
