@@ -1,22 +1,23 @@
 import unittest
+
 import requests_mock
+
 import rxv
 
-FAKE_IP = '10.0.0.0'
-DESC_XML = 'http://%s/YamahaRemoteControl/desc.xml' % FAKE_IP
-CTRL_URL = 'http://%s/YamahaRemoteControl/ctrl' % FAKE_IP
+FAKE_IP = "10.0.0.0"
+DESC_XML = "http://%s/YamahaRemoteControl/desc.xml" % FAKE_IP
+CTRL_URL = "http://%s/YamahaRemoteControl/ctrl" % FAKE_IP
 
 
 def sample_content(name):
-    with open('tests/samples/%s' % name) as f:
+    with open("tests/samples/%s" % name) as f:
         return f.read()
 
 
 class TestSurroundRXV(unittest.TestCase):
-
     @requests_mock.mock()
     def test_surround(self, m):
-        m.get(DESC_XML, text=sample_content('rx-v473-desc.xml'))
+        m.get(DESC_XML, text=sample_content("rx-v473-desc.xml"))
         rec = rxv.RXV(CTRL_URL)
         surround = rec.surround_programs()
         self.assertIn("Drama", surround)
@@ -36,13 +37,13 @@ class TestSurroundRXV(unittest.TestCase):
         # 4. assert "Direct" == rec.surround_program
         # 4.1 request for GET direct mode (reuses last entry in list)
         responses = [
-            {'text': sample_content("rx-v479-get-directmode-off-resp.xml")},
-            {'text': sample_content("rx-v479-get-surround-program-drama-resp.xml")},
-            {'text': sample_content("rx-v479-put-directmode-resp.xml")},
-            {'text': sample_content("rx-v479-get-directmode-on-resp.xml")},
+            {"text": sample_content("rx-v479-get-directmode-off-resp.xml")},
+            {"text": sample_content("rx-v479-get-surround-program-drama-resp.xml")},
+            {"text": sample_content("rx-v479-put-directmode-resp.xml")},
+            {"text": sample_content("rx-v479-get-directmode-on-resp.xml")},
         ]
 
-        m.get(DESC_XML, text=sample_content('rx-v479-desc.xml'))
+        m.get(DESC_XML, text=sample_content("rx-v479-desc.xml"))
         m.post(CTRL_URL, responses)
 
         rec = rxv.RXV(CTRL_URL)
@@ -56,7 +57,7 @@ class TestSurroundRXV(unittest.TestCase):
 
     @requests_mock.mock()
     def test_direct_notavailable(self, m):
-        m.get(DESC_XML, text=sample_content('rx-v675-desc.xml'))
+        m.get(DESC_XML, text=sample_content("rx-v675-desc.xml"))
         m.post(CTRL_URL, text=sample_content("rx-v675-get-surround-program-drama-resp.xml"))
         rec = rxv.RXV(CTRL_URL)
         surround = rec.surround_programs()

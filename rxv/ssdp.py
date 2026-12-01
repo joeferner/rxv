@@ -1,6 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
-from __future__ import absolute_import, division, print_function
 
 import re
 import socket
@@ -16,41 +14,37 @@ except ImportError:
     from urlparse import urljoin
 
 
-SSDP_ADDR = '239.255.255.250'
+SSDP_ADDR = "239.255.255.250"
 SSDP_PORT = 1900
 SSDP_MSEARCH_QUERY = (
-    'M-SEARCH * HTTP/1.1\r\n'
-    'MX: 1\r\n'
-    'HOST: 239.255.255.250:1900\r\n'
+    "M-SEARCH * HTTP/1.1\r\n"
+    "MX: 1\r\n"
+    "HOST: 239.255.255.250:1900\r\n"
     'MAN: "ssdp:discover"\r\n'
-    'ST: upnp:rootdevice\r\n\r\n'
+    "ST: upnp:rootdevice\r\n\r\n"
 )
 
-URL_BASE_QUERY = '*/{urn:schemas-yamaha-com:device-1-0}X_URLBase'
-CONTROL_URL_QUERY = '***/{urn:schemas-yamaha-com:device-1-0}X_controlURL'
-UNITDESC_URL_QUERY = '***/{urn:schemas-yamaha-com:device-1-0}X_unitDescURL'
+URL_BASE_QUERY = "*/{urn:schemas-yamaha-com:device-1-0}X_URLBase"
+CONTROL_URL_QUERY = "***/{urn:schemas-yamaha-com:device-1-0}X_controlURL"
+UNITDESC_URL_QUERY = "***/{urn:schemas-yamaha-com:device-1-0}X_unitDescURL"
 MODEL_NAME_QUERY = (
-    "{urn:schemas-upnp-org:device-1-0}device"
-    "/{urn:schemas-upnp-org:device-1-0}modelName"
+    "{urn:schemas-upnp-org:device-1-0}device/{urn:schemas-upnp-org:device-1-0}modelName"
 )
 FRIENDLY_NAME_QUERY = (
-    "{urn:schemas-upnp-org:device-1-0}device"
-    "/{urn:schemas-upnp-org:device-1-0}friendlyName"
+    "{urn:schemas-upnp-org:device-1-0}device/{urn:schemas-upnp-org:device-1-0}friendlyName"
 )
 SERIAL_NUMBER_QUERY = (
-    "{urn:schemas-upnp-org:device-1-0}device"
-    "/{urn:schemas-upnp-org:device-1-0}serialNumber"
+    "{urn:schemas-upnp-org:device-1-0}device/{urn:schemas-upnp-org:device-1-0}serialNumber"
 )
 
 RxvDetails = namedtuple(
-    "RxvDetails",
-    "ctrl_url unit_desc_url, model_name friendly_name serial_number"
+    "RxvDetails", "ctrl_url unit_desc_url, model_name friendly_name serial_number"
 )
 
 
 def discover(timeout=1.5):
     """Crude SSDP discovery. Returns a list of RxvDetails objects
-       with data about Yamaha Receivers in local network"""
+    with data about Yamaha Receivers in local network"""
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
     sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 2)
     sock.sendto(SSDP_MSEARCH_QUERY.encode("utf-8"), (SSDP_ADDR, SSDP_PORT))
@@ -60,12 +54,12 @@ def discover(timeout=1.5):
     try:
         while True:
             responses.append(sock.recv(10240))
-    except socket.timeout:
+    except TimeoutError:
         pass
 
     results = []
     for res in responses:
-        m = re.search(r"LOCATION:(.+)", res.decode('utf-8'), re.IGNORECASE)
+        m = re.search(r"LOCATION:(.+)", res.decode("utf-8"), re.IGNORECASE)
         if not m:
             continue
         url = m.group(1).strip()
@@ -78,7 +72,7 @@ def discover(timeout=1.5):
 
 def rxv_details(location):
     """Looks under given UPNP url, and checks if Yamaha amplituner lives there
-       returns RxvDetails if yes, None otherwise"""
+    returns RxvDetails if yes, None otherwise"""
     try:
         res = cElementTree.XML(requests.get(location).content)
     except xml.etree.ElementTree.ParseError:
@@ -97,5 +91,5 @@ def rxv_details(location):
     return RxvDetails(ctrl_url, unit_desc_url, model_name, friendly_name, serial_number)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     print(discover())

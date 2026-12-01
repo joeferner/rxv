@@ -40,12 +40,12 @@ Tracker = "https://github.com/wuub/rxv/issues"
 [dependency-groups]
 dev = [
     "check-manifest",
-    "flake8",
     "pytest",
     "pytest-cov",
     "pytest-timeout",
     "pytest-vcr",
     "requests-mock",
+    "ruff",
 ]
 
 [tool.setuptools]
@@ -67,4 +67,24 @@ addopts = "--cov --cov-report=term --cov-report=xml"
 source_pkgs = ["rxv"]
 
 [tool.check-manifest]
-ignore = [".flake8", "rxv/version.py", "uv.lock"]
+ignore = [".git-blame-ignore-revs", "rxv/version.py", "uv.lock"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["rxv/version.py"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # import sorting
+    "UP",  # pyupgrade
+    "B",   # bugbear
+]
+ignore = [
+    # %-formatting builds the XML requests; converting it is an unsafe fix
+    # with nothing to gain.
+    "UP031",
+]
