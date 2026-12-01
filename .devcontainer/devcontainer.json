@@ -3,6 +3,11 @@
   // Python 3.13, what current Home Assistant runs. CI covers 3.10-3.14; other
   // versions are one `uv run -p 3.10 pytest` away (uv downloads them).
   "image": "mcr.microsoft.com/devcontainers/python:3.13-trixie",
+  // Host networking, so rxv.find() works from in here: SSDP discovery is UDP
+  // multicast (239.255.255.250:1900), which doesn't get out of Docker's default
+  // bridge network, and receivers' replies wouldn't find their way back in.
+  // Plain HTTP to a receiver works either way.
+  "runArgs": ["--network=host"],
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {},
     "ghcr.io/jsburckhardt/devcontainer-features/uv:1": {
