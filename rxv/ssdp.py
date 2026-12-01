@@ -84,16 +84,19 @@ def rxv_details(location, timeout=DESC_TIMEOUT):
         res = cElementTree.XML(requests.get(location, timeout=timeout).content)
     except (requests.exceptions.RequestException, xml.etree.ElementTree.ParseError):
         return None
-    url_base_el = res.find(URL_BASE_QUERY)
-    if url_base_el is None:
+    url_base = res.findtext(URL_BASE_QUERY)
+    ctrl_url_local = res.findtext(CONTROL_URL_QUERY)
+    unit_desc_url_local = res.findtext(UNITDESC_URL_QUERY)
+    # Some Yamaha devices (e.g. the CRX-N560, wuub/rxv#40) have an
+    # X_URLBase but not this control API; they aren't receivers rxv can use.
+    if not (url_base and ctrl_url_local and unit_desc_url_local):
         return None
-    ctrl_url_local = res.find(CONTROL_URL_QUERY).text
-    ctrl_url = urljoin(url_base_el.text, ctrl_url_local)
-    unit_desc_url_local = res.find(UNITDESC_URL_QUERY).text
-    unit_desc_url = urljoin(url_base_el.text, unit_desc_url_local)
-    model_name = res.find(MODEL_NAME_QUERY).text
-    friendly_name = res.find(FRIENDLY_NAME_QUERY).text
-    serial_number = res.find(SERIAL_NUMBER_QUERY).text
+    ctrl_url = urljoin(url_base, ctrl_url_local)
+    unit_desc_url = urljoin(url_base, unit_desc_url_local)
+    # Optional: None if the device doesn't report them.
+    model_name = res.findtext(MODEL_NAME_QUERY)
+    friendly_name = res.findtext(FRIENDLY_NAME_QUERY)
+    serial_number = res.findtext(SERIAL_NUMBER_QUERY)
 
     return RxvDetails(ctrl_url, unit_desc_url, model_name, friendly_name, serial_number)
 

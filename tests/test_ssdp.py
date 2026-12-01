@@ -1,3 +1,4 @@
+import re
 import unittest
 from unittest import mock
 
@@ -68,6 +69,26 @@ class TestDiscover(unittest.TestCase):
         with fake_socket([ssdp_response(loc) for loc in locations]):
             results = ssdp.discover()
         self.assertEqual([r.serial_number for r in results], ["0123ABCD"])
+
+    @requests_mock.mock()
+    def test_skips_yamaha_devices_without_control_url(self, m):
+        """A Yamaha device with X_URLBase but no control URL, like the
+        CRX-N560, isn't a receiver (wuub/rxv#40)."""
+        n560 = "http://10.0.0.5:80/desc.xml"
+        desc = sample_content("rx-v677-ssdp-desc.xml")
+        m.get(n560, text=re.sub(r"<yamaha:X_serviceList>.*</yamaha:X_serviceList>", "", desc))
+        m.get(YAMAHA_LOCATION, text=desc)
+        with fake_socket([ssdp_response(n560), ssdp_response(YAMAHA_LOCATION)]):
+            results = ssdp.discover()
+        self.assertEqual([r.serial_number for r in results], ["0123ABCD"])
+
+    @requests_mock.mock()
+    def test_missing_serial_number(self, m):
+        desc = sample_content("rx-v677-ssdp-desc.xml")
+        m.get(YAMAHA_LOCATION, text=re.sub(r"<serialNumber>.*</serialNumber>", "", desc))
+        details = ssdp.rxv_details(YAMAHA_LOCATION)
+        self.assertEqual(details.ctrl_url, "http://10.0.0.0:80/YamahaRemoteControl/ctrl")
+        self.assertIsNone(details.serial_number)
 
     def test_no_responses(self):
         with fake_socket([]):
