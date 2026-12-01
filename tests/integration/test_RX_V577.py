@@ -1,4 +1,5 @@
 """Integration test for the RX-V577 model receiver."""
+
 import pytest
 
 import rxv
@@ -6,10 +7,8 @@ import rxv
 
 @pytest.fixture
 def rx(vcr):
-    with vcr.use_cassette('RX-V577.yaml'):
-        return rxv.RXV(
-            'http://192.168.1.100:80/YamahaRemoteControl/ctrl', 'RX-V577'
-        )
+    with vcr.use_cassette("RX-V577.yaml"):
+        return rxv.RXV("http://192.168.1.100:80/YamahaRemoteControl/ctrl", "RX-V577")
 
 
 @pytest.mark.vcr()
@@ -23,7 +22,7 @@ def test_on_off(rx):
 def test_basic_status(rx):
     bs = rx.basic_status
     assert bs.input == rx.input
-    assert bs.on == 'On'
+    assert bs.on == "On"
 
 
 @pytest.mark.vcr()

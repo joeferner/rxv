@@ -30,7 +30,7 @@ def test_on_off():
 def test_basic_status():
     bs = rx.basic_status
     assert bs.input == rx.input
-    assert bs.on == 'On'
+    assert bs.on == "On"
 
 
 def test_inputs():
