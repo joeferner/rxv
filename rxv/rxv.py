@@ -12,7 +12,7 @@ from collections import namedtuple
 from math import floor
 
 import requests
-from defusedxml import cElementTree
+from defusedxml import ElementTree as cElementTree
 
 from .exceptions import (CommandUnavailable, MenuUnavailable,
                          MenuActionUnavailable, PlaybackUnavailable,
