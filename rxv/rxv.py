@@ -150,6 +150,7 @@ class RXV:
         self._system_config = None
         self._system_config_fetched = False
         self._session = requests.Session()
+        self._desc_xml = None
         self._discover_features()
 
     def _discover_features(self):
@@ -578,6 +579,18 @@ class RXV:
             zone_ctrl.zone = zone
             controllers.append(zone_ctrl)
         return controllers
+
+    def is_receiver(self):
+        """True if the device's desc.xml describes a receiver.
+
+        Other Yamaha devices speak the same XML API and answer SSDP the
+        same way, e.g. Blu-ray players (wuub/rxv#20), but have no input
+        selection. Every receiver lists Main_Zone,Input,Input_Sel. False
+        if desc.xml couldn't be read.
+        """
+        return self._desc_xml is not None and self.supports_method(
+            "Main_Zone", "Input", "Input_Sel"
+        )
 
     def supports_method(self, source, *args):
         # if there was a complete xpath implementation we could do

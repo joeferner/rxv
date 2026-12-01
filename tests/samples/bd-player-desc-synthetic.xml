@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Synthetic: no real Yamaha Blu-ray player desc.xml was available. Built
+  from the commands FHEM's YAMAHA_BD module sends to these players
+  (Main_Zone power, Remote_Control, Play_Info, Input_Info; no volume or
+  input selection), to test that find() leaves them out (wuub/rxv#20).
+-->
+<Unit_Description Version="1.0" Unit_Name="BD-S473">
+  <Language Code="en">Title_1</Language>
+  <Menu Func="Unit" Title_1="System" YNC_Tag="System">
+    <Cmd_List>
+      <Define ID="P1">System,Config</Define>
+      <Define ID="G1">System,Service_Info</Define>
+    </Cmd_List>
+  </Menu>
+  <Menu Func="Subunit" Title_1="Main Zone" YNC_Tag="Main_Zone">
+    <Cmd_List>
+      <Define ID="P1">Main_Zone,Power_Control,Power</Define>
+      <Define ID="P2">Main_Zone,Remote_Control,Cursor</Define>
+      <Define ID="P3">Main_Zone,Remote_Control,OSD</Define>
+      <Define ID="P4">Main_Zone,Play_Control,Play</Define>
+      <Define ID="G1">Main_Zone,Input_Info</Define>
+      <Define ID="G2">Main_Zone,Play_Info</Define>
+    </Cmd_List>
+  </Menu>
+</Unit_Description>
