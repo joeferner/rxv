@@ -1,6 +1,70 @@
 [build-system]
-requires = ["setuptools>=42", "wheel", "setuptools_scm[toml]>=3.4"]
+requires = ["setuptools>=77", "setuptools-scm>=8"]
 build-backend = "setuptools.build_meta"
 
+[project]
+name = "rxv"
+dynamic = ["version"]
+description = "Automation Library for Yamaha RX-V473, RX-V573, RX-V673, RX-V773 receivers"
+readme = "README.rst"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "Wojciech Bederski", email = "github@wuub.net" }]
+maintainers = [{ name = "Wojciech Bederski", email = "github@wuub.net" }]
+requires-python = ">=3.10"
+dependencies = [
+    "defusedxml",
+    "requests",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Topic :: Home Automation",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Utilities",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
+]
+
+[project.urls]
+Homepage = "https://github.com/wuub/rxv"
+Source = "https://github.com/wuub/rxv"
+Tracker = "https://github.com/wuub/rxv/issues"
+
+[dependency-groups]
+dev = [
+    "check-manifest",
+    "flake8",
+    "pytest",
+    "pytest-cov",
+    "pytest-timeout",
+    "pytest-vcr",
+    "requests-mock",
+]
+
+[tool.setuptools]
+zip-safe = false
+
+[tool.setuptools.packages.find]
+include = ["rxv*"]
+
+[tool.setuptools.exclude-package-data]
+rxv = [".gitignore"]
+
 [tool.setuptools_scm]
-write_to = "rxv/version.py"
+version_file = "rxv/version.py"
+
+[tool.pytest.ini_options]
+addopts = "--cov --cov-report=term --cov-report=xml"
+
+[tool.coverage.run]
+source_pkgs = ["rxv"]
+
+[tool.check-manifest]
+ignore = ["rxv/version.py"]

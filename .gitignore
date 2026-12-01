@@ -41,3 +41,6 @@ nosetests.xml
 .pydevproject
 
 htmlcov
+
+# uv
+.venv/
