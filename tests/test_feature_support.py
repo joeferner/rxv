@@ -62,7 +62,7 @@ class TestFeaturesV675(unittest.TestCase):
         self.assertTrue(rec.supports_play_method("SERVER", "Skip Rev"))
 
     def test_play_status_spotify(self):
-        from defusedxml import cElementTree as ET
+        from defusedxml import ElementTree as ET
         res = ET.XML(sample_content('rx-v1030-spotify-response.xml'))
         self.assertTrue(
             rxv.RXV.safe_get(res, ["Playback_Info"]) == "Play"
@@ -85,7 +85,7 @@ class TestFeaturesV675(unittest.TestCase):
         )
 
     def test_play_status_netradio(self):
-        from defusedxml import cElementTree as ET
+        from defusedxml import ElementTree as ET
         res = ET.XML(sample_content('rx-v1030-netradio-response.xml'))
         self.assertTrue(
             rxv.RXV.safe_get(res, ["Playback_Info"]) == "Play"
@@ -108,7 +108,7 @@ class TestFeaturesV675(unittest.TestCase):
         )
 
     def test_play_status_tuner(self):
-        from defusedxml import cElementTree as ET
+        from defusedxml import ElementTree as ET
         res = ET.XML(sample_content('rx-v1030-tuner-response.xml'))
         src_name = "Tuner"
         self.assertTrue(

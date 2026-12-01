@@ -8,7 +8,7 @@ import xml
 from collections import namedtuple
 
 import requests
-from defusedxml import cElementTree
+from defusedxml import ElementTree as cElementTree
 
 try:
     from urllib.parse import urljoin
