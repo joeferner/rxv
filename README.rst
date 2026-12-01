@@ -101,7 +101,8 @@ Contributors
 Development
 ===========
 
-Uses `uv <https://docs.astral.sh/uv/>`_::
+Uses `uv <https://docs.astral.sh/uv/>`_, which the dev container in
+``.devcontainer`` sets up::
 
   $ uv sync
   $ uv run pytest

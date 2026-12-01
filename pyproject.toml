@@ -67,7 +67,7 @@ addopts = "--cov --cov-report=term --cov-report=xml"
 source_pkgs = ["rxv"]
 
 [tool.check-manifest]
-ignore = [".git-blame-ignore-revs", "rxv/version.py", "uv.lock"]
+ignore = [".devcontainer/*", ".git-blame-ignore-revs", "rxv/version.py", "uv.lock"]
 
 [tool.ruff]
 line-length = 100
