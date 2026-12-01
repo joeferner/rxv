@@ -1,0 +1,69 @@
+{
+  "name": "rxv",
+  // Python 3.13, what current Home Assistant runs. CI covers 3.10-3.14; other
+  // versions are one `uv run -p 3.10 pytest` away (uv downloads them).
+  "image": "mcr.microsoft.com/devcontainers/python:3.13-trixie",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/jsburckhardt/devcontainer-features/uv:1": {
+      "version": "0.13.11"
+    }
+  },
+
+  // State that must outlive a container rebuild. Named volumes, so `Rebuild
+  // Container` reuses them; only `docker volume rm` discards them.
+  //
+  // The .ssh mount is what makes `git push` work over the git@github.com remote.
+  // Read-only, and to a staging path rather than ~/.ssh directly: ssh wants to
+  // append to known_hosts, which a read-only mount forbids. on-create.sh copies
+  // the keys into a writable ~/.ssh with the perms ssh insists on.
+  //
+  // Trade-off: your private key is readable by anything running in this container.
+  //
+  // The host's ~/.gitconfig is mounted the same way and pulled in with an
+  // [include] by on-create.sh, so host edits show up live and `git config
+  // --global` in here still has a writable ~/.gitconfig. The file must exist on
+  // the host, or the container fails to start.
+  "mounts": [
+    "source=rxv-claude,target=/home/vscode/.claude,type=volume",
+    "source=rxv-gh,target=/home/vscode/.config/gh,type=volume",
+    "source=${localEnv:HOME}/.ssh,target=/home/vscode/.ssh-host,type=bind,readonly",
+    "source=${localEnv:HOME}/.gitconfig,target=/home/vscode/.gitconfig-host,type=bind,readonly"
+  ],
+
+  "containerEnv": {
+    // Keeps ~/.claude as the config directory (the default), but relocates
+    // ~/.claude.json to ~/.claude/.claude.json so it lands inside the volume above.
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    // uv's cache is in the container and .venv on the bind-mounted repo, so
+    // hardlinks between them fail; copy without warning about it every sync.
+    "UV_LINK_MODE": "copy"
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "charliermarsh.ruff",
+        "ms-python.python",
+        "streetsidesoftware.code-spell-checker"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+        "python.testing.pytestEnabled": true,
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff",
+          "editor.formatOnSave": true,
+          "editor.codeActionsOnSave": {
+            "source.organizeImports": "explicit"
+          }
+        }
+      }
+    }
+  },
+  // on-create runs before the VS Code server installs extensions, so the volumes
+  // above are owned by vscode before anything tries to write to them.
+  "onCreateCommand": "bash .devcontainer/on-create.sh",
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "remoteUser": "vscode"
+}
