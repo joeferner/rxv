@@ -1,6 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
-from __future__ import absolute_import, division, print_function
 
 import copy
 import logging
@@ -14,9 +12,14 @@ from math import floor
 import requests
 from defusedxml import ElementTree as cElementTree
 
-from .exceptions import (CommandUnavailable, MenuUnavailable,
-                         MenuActionUnavailable, PlaybackUnavailable,
-                         ResponseException, UnknownPort)
+from .exceptions import (
+    CommandUnavailable,
+    MenuActionUnavailable,
+    MenuUnavailable,
+    PlaybackUnavailable,
+    ResponseException,
+    UnknownPort,
+)
 
 try:
     from urllib.parse import urlparse
@@ -109,7 +112,7 @@ CURSOR_TOP_MENU = "Top Menu"
 CURSOR_UP = "Up"
 
 
-class RXV(object):
+class RXV:
 
     def __init__(self, ctrl_url, model_name=None,
                  serial_number=None, zone="Main_Zone",
@@ -117,7 +120,7 @@ class RXV(object):
                  http_timeout=10.0):
         if re.match(r"\d{1,3}\.\d{1,3}\.\d{1,3}.\d{1,3}", ctrl_url):
             # backward compatibility: accept ip address as a contorl url
-            warnings.warn("Using IP address as a Control URL is deprecated")
+            warnings.warn("Using IP address as a Control URL is deprecated", stacklevel=2)
             ctrl_url = 'http://%s/YamahaRemoteControl/ctrl' % ctrl_url
         self.ctrl_url = ctrl_url
         self.unit_desc_url = unit_desc_url or re.sub('ctrl$', 'desc.xml', ctrl_url)
@@ -142,9 +145,7 @@ class RXV(object):
             ).content
             if not desc_xml:
                 logger.error(
-                    "Unsupported Yamaha device? Failed to fetch {}".format(
-                        self.unit_desc_url
-                    ))
+                    f"Unsupported Yamaha device? Failed to fetch {self.unit_desc_url}")
                 return
             self._desc_xml = cElementTree.fromstring(desc_xml)
             if self.model_name is None:
@@ -341,7 +342,8 @@ class RXV(object):
             self._inputs_cache = dict(zip((elt.text
                                            for elt in res.iter('Param')),
                                           (elt.text
-                                           for elt in res.iter("Src_Name"))))
+                                           for elt in res.iter("Src_Name")),
+                                          strict=False))
         return self._inputs_cache
 
     @property
@@ -452,9 +454,7 @@ class RXV(object):
         if surround_name == STRAIGHT:
             parameter = "<Straight>On</Straight>"
         else:
-            parameter = "<Sound_Program>{parameter}</Sound_Program>".format(
-                parameter=surround_name
-            )
+            parameter = f"<Sound_Program>{surround_name}</Sound_Program>"
         request_text = SurroundProgram.format(parameter=parameter)
         self._request('PUT', request_text)
 
@@ -841,7 +841,7 @@ class RXV(object):
         :param value: True to enable dynamic range compression. Default False.
         """
         set_value = 'Auto' if value else 'Off'
-        set_tag = '<Adaptive_DRC>{}</Adaptive_DRC>'.format(set_value)
+        set_tag = f'<Adaptive_DRC>{set_value}</Adaptive_DRC>'
         request_text = SoundVideo.format(value=set_tag)
         self._request('PUT', request_text)
 
@@ -877,8 +877,8 @@ class RXV(object):
 
         if int(value) not in [0, 1, 2, 3]:
             raise ValueError("Value must be 0, 1, 2, or 3")
-        set_tag = '<Dialogue_Adjust><Dialogue_Lvl>{}' \
-                  '</Dialogue_Lvl></Dialogue_Adjust>'.format(int(value))
+        set_tag = f'<Dialogue_Adjust><Dialogue_Lvl>{int(value)}' \
+                  '</Dialogue_Lvl></Dialogue_Adjust>'
         request_text = SoundVideo.format(value=set_tag)
         self._request('PUT', request_text)
 
@@ -906,7 +906,7 @@ class RXV(object):
         self.input = "NET RADIO"
         self.menu_reset()
 
-        for attempt in range(20):
+        for _attempt in range(20):
             menu = self.menu_status()
             if menu.ready:
                 for line, value in menu.current_list.items():
@@ -939,7 +939,7 @@ class RXV(object):
         layers = path.split(">")
         self.input = "SERVER"
 
-        for attempt in range(20):
+        for _attempt in range(20):
             menu = self.menu_status()
             if menu.ready:
                 for line, value in menu.current_list.items():
@@ -968,9 +968,9 @@ class RXV(object):
     @property
     def small_image_url(self):
         host = urlparse(self.ctrl_url).hostname
-        return "http://{}:8080/BCO_device_sm_icon.png".format(host)
+        return f"http://{host}:8080/BCO_device_sm_icon.png"
 
     @property
     def large_image_url(self):
         host = urlparse(self.ctrl_url).hostname
-        return "http://{}:8080/BCO_device_lrg_icon.png".format(host)
+        return f"http://{host}:8080/BCO_device_lrg_icon.png"

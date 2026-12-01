@@ -1,6 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
-from __future__ import absolute_import, division, print_function
 
 
 class RXVException(Exception):
@@ -29,16 +27,16 @@ class MenuActionUnavailable(RXVException):
 class PlaybackUnavailable(RXVException):
     """Raised when playback function called on unsupported source."""
     def __init__(self, source, action):
-        super().__init__('{} does not support {}'.format(source, action))
+        super().__init__(f'{source} does not support {action}')
 
 
 class CommandUnavailable(RXVException):
     """Raised when command is called on unsupported device."""
     def __init__(self, zone, command):
-        super().__init__('{} does not support {}'.format(zone, command))
+        super().__init__(f'{zone} does not support {command}')
 
 
 class UnknownPort(RXVException):
     """Raised when an unknown port is found."""
     def __init__(self, port):
-        super().__init__('port {} is not supported'.format(port))
+        super().__init__(f'port {port} is not supported')

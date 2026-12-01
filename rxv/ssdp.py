@@ -1,6 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
-from __future__ import absolute_import, division, print_function
 
 import re
 import socket
@@ -60,7 +58,7 @@ def discover(timeout=1.5):
     try:
         while True:
             responses.append(sock.recv(10240))
-    except socket.timeout:
+    except TimeoutError:
         pass
 
     results = []

@@ -1,8 +1,6 @@
-from io import open
-
-import requests_mock
 import unittest
 
+import requests_mock
 
 import rxv
 
@@ -20,7 +18,7 @@ class TestFeaturesV675(unittest.TestCase):
 
     @requests_mock.mock()
     def setUp(self, m):
-        super(TestFeaturesV675, self).setUp()
+        super().setUp()
         m.get(DESC_XML, text=sample_content('rx-v675-desc.xml'))
         self.rec = rxv.RXV(CTRL_URL)
 

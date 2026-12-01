@@ -1,7 +1,6 @@
-from io import open
+import unittest
 
 import requests_mock
-import unittest
 
 import rxv
 

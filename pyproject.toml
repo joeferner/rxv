@@ -83,3 +83,8 @@ select = [
     "UP",  # pyupgrade
     "B",   # bugbear
 ]
+ignore = [
+    # %-formatting builds the XML requests; converting it is an unsafe fix
+    # with nothing to gain.
+    "UP031",
+]

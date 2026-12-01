@@ -1,5 +1,7 @@
 import unittest
+
 import requests_mock
+
 import rxv
 
 FAKE_IP = '10.0.0.0'
