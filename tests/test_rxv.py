@@ -1,4 +1,5 @@
 import unittest
+import xml.etree.ElementTree
 
 import requests_mock
 
@@ -327,3 +328,43 @@ class TestMenuCursor(unittest.TestCase):
         rec.menu_display()
         self.assertIn(f">{rxv.rxv.CURSOR_DISPLAY}<", m.last_request.text)
         self.assertIn("<Cursor_Control>", m.last_request.text)
+
+
+class TestEmptyResponse(unittest.TestCase):
+    """wuub/rxv#25: e.g. mute on an RX-V2060's Zone_4, which has no volume."""
+
+    def _receiver(self, m, response):
+        m.get(DESC_XML, text=sample_content("rx-v675-desc.xml"))
+        m.post(CTRL_URL, text=response)
+        return rxv.RXV(CTRL_URL)
+
+    @requests_mock.mock()
+    def test_empty_response(self, m):
+        rec = self._receiver(m, "")
+        with self.assertLogs("rxv", level="ERROR") as logs:
+            with self.assertRaises(rxv.exceptions.EmptyResponseException):
+                rec.mute  # noqa: B018
+        self.assertEqual(len(logs.records), 1)
+        self.assertIn("empty response", logs.output[0])
+
+    @requests_mock.mock()
+    def test_whitespace_response(self, m):
+        with self.assertRaises(rxv.exceptions.EmptyResponseException):
+            self._receiver(m, "\r\n").mute  # noqa: B018
+
+    @requests_mock.mock()
+    def test_still_caught_as_before(self, m):
+        """Callers catching ParseError (what was raised before) still work,
+        and so do callers catching ResponseException."""
+        rec = self._receiver(m, "")
+        with self.assertRaises(xml.etree.ElementTree.ParseError):
+            rec.mute  # noqa: B018
+        with self.assertRaises(rxv.exceptions.ResponseException):
+            rec.mute  # noqa: B018
+
+    @requests_mock.mock()
+    def test_invalid_xml_unchanged(self, m):
+        rec = self._receiver(m, "<YAMAHA_AV")
+        with self.assertRaises(xml.etree.ElementTree.ParseError) as cm:
+            rec.mute  # noqa: B018
+        self.assertNotIsInstance(cm.exception, rxv.exceptions.ResponseException)

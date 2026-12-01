@@ -14,6 +14,7 @@ from defusedxml import ElementTree as cElementTree
 
 from .exceptions import (
     CommandUnavailable,
+    EmptyResponseException,
     MenuActionUnavailable,
     MenuUnavailable,
     PlaybackUnavailable,
@@ -195,22 +196,25 @@ class RXV:
             payload = request_text
 
         request_text = YamahaCommand.format(command=command, payload=payload)
+        res = self._session.post(
+            self.ctrl_url,
+            data=request_text,
+            headers={"Content-Type": "text/xml"},
+            timeout=self.http_timeout,
+        )
+        if not res.content.strip():
+            logger.error("Request %s got an empty response", request_text)
+            raise EmptyResponseException(request_text)
         try:
-            res = self._session.post(
-                self.ctrl_url,
-                data=request_text,
-                headers={"Content-Type": "text/xml"},
-                timeout=self.http_timeout,
-            )
             # releases connection to the pool
             response = cElementTree.XML(res.content)
-            if response.get("RC") != "0":
-                logger.error("Request %s failed with %s", request_text, res.content)
-                raise ResponseException(res.content)
-            return response
         except xml.etree.ElementTree.ParseError:
             logger.exception("Invalid XML returned for request %s: %s", request_text, res.content)
             raise
+        if response.get("RC") != "0":
+            logger.error("Request %s failed with %s", request_text, res.content)
+            raise ResponseException(res.content)
+        return response
 
     def _get_system_text(self, request_text, tag):
         """GET a System value; "" if the receiver does not report it."""
