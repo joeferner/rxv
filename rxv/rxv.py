@@ -378,9 +378,15 @@ class RXV:
 
             port_number = m.group(1)
             request = HdmiOut.format(port=port_number, command="GetParam")
-            response = self._request("GET", request, zone_cmd=False)
-            port_state = response.find(cmd.replace(",", "/")).text.lower()
-            outputs["hdmi" + str(port_number)] = port_state
+            try:
+                response = self._request("GET", request, zone_cmd=False)
+            except ResponseException:
+                # Some receivers list outputs in desc.xml that they then
+                # refuse to report (RC=2 on the RX-V679, wuub/rxv#45).
+                continue
+            port_state = response.findtext(cmd.replace(",", "/"))
+            if port_state:
+                outputs["hdmi" + str(port_number)] = port_state.lower()
 
         return outputs
 
