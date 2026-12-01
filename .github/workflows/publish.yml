@@ -1,0 +1,58 @@
+# Builds the sdist and wheel and publishes them to PyPI when a GitHub
+# release is published, using PyPI trusted publishing (OIDC): no API token
+# or password is stored in the repo. PyPI must list this repo, this file
+# (publish.yml) and the "pypi" environment as a trusted publisher.
+# https://docs.pypi.org/trusted-publishers/
+
+name: Publish
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # setuptools-scm takes the version from git tags
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - name: Build
+        run: uv build
+      - name: Check the version matches the release tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          expected="${TAG#v}"
+          for f in dist/*; do
+            case "$(basename "$f")" in
+              "rxv-$expected.tar.gz" | "rxv-$expected-"*.whl) ;;
+              *) echo "::error::$f doesn't match tag $TAG"; exit 1 ;;
+            esac
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/rxv/
+    permissions:
+      # for the OIDC token PyPI trusts; also used to sign the
+      # attestations the action uploads with each file
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
