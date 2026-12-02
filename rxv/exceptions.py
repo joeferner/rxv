@@ -1,5 +1,7 @@
 #!/usr/bin/env python
 
+import xml.etree.ElementTree
+
 
 class RXVException(Exception):
     pass
@@ -12,6 +14,17 @@ class ResponseException(RXVException):
 
 
 ReponseException = ResponseException
+
+
+class EmptyResponseException(ResponseException, xml.etree.ElementTree.ParseError):
+    """The receiver answered with an empty body.
+
+    Some receivers do this for requests they don't support, e.g. mute on
+    a zone without volume (wuub/rxv#25). It's also a ParseError, which is
+    what rxv raised for it before, so code catching that still works.
+    """
+
+    pass
 
 
 class MenuUnavailable(RXVException):
