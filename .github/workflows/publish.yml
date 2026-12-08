@@ -29,9 +29,10 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           expected="${TAG#v}"
+          # file names use the normalized project name, yamaha_rxv
           for f in dist/*; do
             case "$(basename "$f")" in
-              "rxv-$expected.tar.gz" | "rxv-$expected-"*.whl) ;;
+              "yamaha_rxv-$expected.tar.gz" | "yamaha_rxv-$expected-"*.whl) ;;
               *) echo "::error::$f doesn't match tag $TAG"; exit 1 ;;
             esac
           done
@@ -45,7 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/project/rxv/
+      url: https://pypi.org/project/yamaha-rxv/
     permissions:
       # for the OIDC token PyPI trusts; also used to sign the
       # attestations the action uploads with each file

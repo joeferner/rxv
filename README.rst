@@ -1,19 +1,38 @@
-rxv 
+rxv
 ===
-.. image:: https://badge.fury.io/py/rxv.svg
-    :target: https://badge.fury.io/py/rxv
+.. image:: https://badge.fury.io/py/yamaha-rxv.svg
+    :target: https://pypi.org/project/yamaha-rxv/
 
 
 Automation Library for Yamaha receivers
+
+
+A maintained fork
+=================
+
+This is a fork of `wuub/rxv <https://github.com/wuub/rxv>`_, published on
+PyPI as ``yamaha-rxv``. The original hasn't had a release since 0.7.0
+(October 2021), and attempts to reach its maintainer about taking it over
+(`wuub/rxv#84 <https://github.com/wuub/rxv/issues/84>`_) got no reply.
+Home Assistant's ``yamaha`` integration depends on it, so this fork carries
+on: it merges fixes for open upstream issues and pull requests, each linked
+as ``wuub/rxv#N`` in the changelog and the commits.
+
+The package is still ``rxv``, so ``import rxv`` works unchanged; only the
+name you install changes. Don't install ``rxv`` and ``yamaha-rxv`` side by
+side. If the ``rxv`` name on PyPI is handed over, releases will move back
+to it.
+
+See the `changelog <https://github.com/joeferner/rxv/blob/main/CHANGELOG.rst>`_
+for what changed since 0.7.0.
+
 
 Installation
 ============
 
 Use pip::
 
-  $ pip install rxv
-  or
-  $ pip install --use-wheel rxv
+  $ pip install yamaha-rxv
 
 
 Usage
@@ -78,6 +97,12 @@ License
 BSD
 
 
+Maintainer
+==========
+
+* `@joeferner <https://github.com/joeferner>`_ (this fork)
+
+
 Authors
 =======
 
@@ -96,6 +121,8 @@ Contributors
 * `@postlund <https://github.com/postlund>`_
 * `@HerrHofrat <https://github.com/HerrHofrat>`_
 * `@mischuh <https://github.com/mischuh>`_
+* `@a-detiste <https://github.com/a-detiste>`_
+* `@cmuellner <https://github.com/cmuellner>`_
 
 
 Development
