@@ -3,14 +3,16 @@ requires = ["setuptools>=77", "setuptools-scm>=8"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "rxv"
+# A maintained fork of rxv (https://github.com/wuub/rxv); it still installs
+# the `rxv` package, so `import rxv` is unchanged.
+name = "yamaha-rxv"
 dynamic = ["version"]
-description = "Automation Library for Yamaha RX-V473, RX-V573, RX-V673, RX-V773 receivers"
+description = "Automation library for Yamaha network receivers (maintained fork of rxv)"
 readme = "README.rst"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
 authors = [{ name = "Wojciech Bederski", email = "github@wuub.net" }]
-maintainers = [{ name = "Wojciech Bederski", email = "github@wuub.net" }]
+maintainers = [{ name = "Joe Ferner" }]
 requires-python = ">=3.10"
 dependencies = [
     "defusedxml",
@@ -33,9 +35,11 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/wuub/rxv"
-Source = "https://github.com/wuub/rxv"
-Tracker = "https://github.com/wuub/rxv/issues"
+Homepage = "https://github.com/joeferner/rxv"
+Source = "https://github.com/joeferner/rxv"
+Tracker = "https://github.com/joeferner/rxv/issues"
+Changelog = "https://github.com/joeferner/rxv/blob/main/CHANGELOG.rst"
+Upstream = "https://github.com/wuub/rxv"
 
 [dependency-groups]
 dev = [
