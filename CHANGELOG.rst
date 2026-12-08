@@ -5,7 +5,7 @@ Fixes for issues and pull requests in the original repository are linked as
 ``wuub/rxv#N``; bare ``#N`` numbers are pull requests in this fork.
 
 
-0.8.0 (unreleased)
+0.8.0 (2026-12-08)
 ------------------
 
 First release of the fork, published as ``yamaha-rxv``. The package is still
